@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text Cleanup Box</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #262624; --paper: #1e1e1c; --bar: #32322f; --line: #55554f;
+      --text: #e4e2da; --muted: #a5a296; --mark: #e0705c;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #dcdcd7; --paper: #ffffff; --bar: #ecece8; --line: #9b9b93;
+      --text: #222220; --muted: #5f5e56; --mark: #a8321f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 15px/1.4 Verdana, sans-serif; }
+    main { max-width: 1280px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 12px; }
+    h1 { margin: 0; font: bold 26px Georgia, serif; }
+    header p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; background: var(--bar); border: 1px solid var(--line); }
+    .controls label { margin-right: auto; padding-left: 4px; }
+    input[type="checkbox"] { accent-color: var(--mark); vertical-align: -2px; }
+    button { padding: 4px 14px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 2px; font: inherit; cursor: pointer; }
+    button:hover { border-color: var(--text); }
+    button:active { transform: translateY(1px); }
+    #clean { font-weight: bold; border-color: var(--mark); box-shadow: inset 0 -3px 0 var(--mark); }
+    button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
+    .boxes { display: grid; grid-template-columns: 1fr 1fr; border-left: 1px solid var(--line); }
+    textarea { width: 100%; height: 70vh; padding: 16px; resize: none; background: var(--paper); color: var(--text); border: solid var(--line); border-width: 0 1px 1px 0; border-radius: 0; font: 17px/1.6 Georgia, serif; }
+    textarea::placeholder { color: var(--muted); font-style: italic; }
+    @media (max-width: 760px) {
+      .boxes { grid-template-columns: 1fr; }
+      textarea { height: 40vh; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Text Cleanup Box</h1>
+        <p>Fix broken lines and spacing in text copied from PDFs.</p>
+      </div>
+      <button id="theme">Light mode</button>
+    </header>
+
+    <div class="controls">
+      <label><input type="checkbox" id="citations"> Remove citations</label>
+      <button id="clear">Clear</button>
+      <button id="copy">Copy</button>
+      <button id="clean">Clean</button>
+    </div>
+
+    <div class="boxes">
+      <textarea id="input" aria-label="Messy text" placeholder="Paste messy text here"></textarea>
+      <textarea id="output" aria-label="Clean text" placeholder="Clean text appears here"></textarea>
+    </div>
+  </main>
+
+  <script src="rules.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    el("clean").addEventListener("click", () => {
+      let text = removeExtraSpaces(fixOddCharacters(el("input").value));
+      text = joinLines(text);
+      if (el("citations").checked) text = removeCitations(text);
+      el("output").value = removeExtraSpaces(text);
+    });
+
+    el("copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(el("output").value);
+        el("copy").textContent = "Copied";
+      } catch {
+        el("copy").textContent = "Copy failed";
+      }
+      setTimeout(() => (el("copy").textContent = "Copy"), 1500);
+    });
+
+    el("clear").addEventListener("click", () => {
+      el("input").value = "";
+      el("output").value = "";
+      el("input").focus();
+    });
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      el("theme").textContent = theme === "light" ? "Dark mode" : "Light mode";
+      try { localStorage.setItem("theme", theme); } catch {}
+    }
+
+    el("theme").addEventListener("click", () => {
+      setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    });
+
+    let saved = "dark";
+    try { saved = localStorage.getItem("theme") || "dark"; } catch {}
+    setTheme(saved);
+  </script>
+</body>
+</html>
