@@ -2,7 +2,7 @@
  
 Text copied from a PDF usually comes out broken. This page fixes the common problems.
  
-**Try it:** https://ayushmaan-2005.github.io/text-cleanup-box/
+**Try it:** https://ayushmaan-2005.github.io/Text-Cleanup-Box/
  
 ## What it does
  
